@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Программные решения для бизнеса — Тренажёр</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1c2430;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --success: #16a34a;
+    --success-bg: #dcfce7;
+    --danger: #dc2626;
+    --danger-bg: #fee2e2;
+    --border: #e2e8f0;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    line-height: 1.45;
+  }
+  .container { max-width: 760px; margin: 0 auto; }
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 16px;
+  }
+  .back-home {
+    text-decoration: none; color: var(--primary); font-weight: 600;
+    font-size: 15px; padding: 8px 12px; background: var(--card);
+    border-radius: 10px; border: 1px solid var(--border);
+  }
+  h1 { font-size: 20px; margin: 0; line-height: 1.25; }
+  .card {
+    background: var(--card); border-radius: var(--radius);
+    padding: 18px; border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    margin-bottom: 14px;
+  }
+  .level-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 12px; border: 1px solid var(--border);
+    border-radius: 12px; margin-bottom: 10px; background: #fff;
+    transition: opacity 0.2s, background 0.2s;
+  }
+  .level-row.disabled { opacity: 0.45; background: #f1f5f9; }
+  .level-left { display: flex; align-items: center; gap: 10px; flex: 1; }
+  .level-left input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); }
+  .level-title { font-weight: 600; font-size: 15px; }
+  .level-meta { font-size: 13px; color: var(--muted); }
+  .level-count {
+    width: 72px; font-size: 16px; padding: 8px; text-align: center;
+    border: 1px solid var(--border); border-radius: 10px;
+  }
+  .toggle-all {
+    display: flex; align-items: center; gap: 10px; margin: 14px 0 18px;
+    font-weight: 600; font-size: 15px;
+  }
+  .toggle-all input { width: 20px; height: 20px; accent-color: var(--primary); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 46px; padding: 10px 18px; border-radius: 12px;
+    border: none; font-size: 16px; font-weight: 600; cursor: pointer;
+    transition: background 0.15s, transform 0.05s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-secondary { background: #e2e8f0; color: var(--text); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .btn-group .btn { flex: 1; min-width: 110px; }
+  .progress-bar {
+    font-size: 14px; color: var(--muted); margin-bottom: 10px;
+    display: flex; justify-content: space-between; font-weight: 600;
+  }
+  .q-text {
+    font-size: 17px; font-weight: 600; white-space: pre-wrap; margin-bottom: 14px;
+    word-break: break-word;
+  }
+  .q-badge {
+    display: inline-block; font-size: 12px; font-weight: 600;
+    color: var(--primary); background: #eff6ff; padding: 4px 8px;
+    border-radius: 8px; margin-bottom: 10px;
+  }
+  .option {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 14px; border: 1.5px solid var(--border);
+    border-radius: 12px; margin-bottom: 10px; cursor: pointer;
+    font-size: 16px; background: #fff;
+  }
+  .option input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+  .option.correct { border-color: var(--success); background: var(--success-bg); }
+  .option.wrong { border-color: var(--danger); background: var(--danger-bg); }
+  .text-input {
+    width: 100%; font-size: 16px; padding: 12px 14px;
+    border: 1.5px solid var(--border); border-radius: 12px;
+    outline: none;
+  }
+  .text-input:focus { border-color: var(--primary); }
+  .text-input.correct { border-color: var(--success); background: var(--success-bg); }
+  .text-input.wrong { border-color: var(--danger); background: var(--danger-bg); }
+  .match-row {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 10px; margin-bottom: 8px; background: #f8fafc;
+  }
+  .match-row select {
+    font-size: 16px; padding: 10px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: #fff; width: 100%;
+  }
+  .match-row.correct { border-color: var(--success); background: var(--success-bg); }
+  .match-row.wrong { border-color: var(--danger); background: var(--danger-bg); }
+  .feedback {
+    margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+    font-size: 15px; font-weight: 500;
+  }
+  .feedback.ok { background: var(--success-bg); color: #166534; }
+  .feedback.err { background: var(--danger-bg); color: #991b1b; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .tab {
+    flex: 1; padding: 10px; text-align: center; border-radius: 10px;
+    border: 1px solid var(--border); background: #fff; font-weight: 600;
+    cursor: pointer; font-size: 15px;
+  }
+  .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+  }
+  .stat-box {
+    text-align: center; padding: 12px 8px; border-radius: 12px;
+    background: #f8fafc; border: 1px solid var(--border);
+  }
+  .stat-num { font-size: 22px; font-weight: 700; }
+  .stat-lbl { font-size: 12px; color: var(--muted); }
+  .review-item {
+    padding: 14px; border-radius: 12px; border: 1.5px solid var(--border);
+    margin-bottom: 12px; background: #fff;
+  }
+  .review-item.ok { border-color: var(--success); }
+  .review-item.err { border-color: var(--danger); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Программные решения для бизнеса</h1>
+    <a class="back-home" href="index.html">← Предметы</a>
+  </div>
+
+  <!-- Настройки -->
+  <div id="setupScreen" class="card">
+    <div style="font-weight:700; font-size:17px; margin-bottom:12px;">Настройка теста</div>
+    <div id="levelsList"></div>
+    <label class="toggle-all">
+      <input type="checkbox" id="allInOrder">
+      <span>Пройти все вопросы подряд (без перемешивания)</span>
+    </label>
+    <button class="btn btn-primary" onclick="startQuiz()">Пройти тест</button>
+  </div>
+
+  <!-- Окно прохождения -->
+  <div id="quizScreen" class="card hidden">
+    <div class="progress-bar">
+      <span id="qCounter">Вопрос 1 из 20</span>
+      <span id="qLevelLabel"></span>
+    </div>
+    <div class="q-badge" id="qTypeBadge"></div>
+    <div class="q-text" id="qText"></div>
+    <div id="qBody"></div>
+    <div id="qFeedback" class="feedback hidden"></div>
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="prevQ()">Назад</button>
+      <button class="btn btn-success" onclick="checkCurrent()">Проверить</button>
+      <button class="btn btn-primary" onclick="nextQ()">Вперёд</button>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-danger" onclick="finishQuiz()">Закончить</button>
+    </div>
+  </div>
+
+  <!-- Результаты -->
+  <div id="resultScreen" class="card hidden">
+    <div style="font-weight:700; font-size:19px; margin-bottom:12px;">Результаты</div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-num" id="statCorrect" style="color:var(--success)">0</div><div class="stat-lbl">Правильно</div></div>
+      <div class="stat-box"><div class="stat-num" id="statWrong" style="color:var(--danger)">0</div><div class="stat-lbl">Ошибки</div></div>
+      <div class="stat-box"><div class="stat-num" id="statPct">0%</div><div class="stat-lbl">Результат</div></div>
+    </div>
+    <div class="tabs">
+      <div class="tab active" id="tabErrors" onclick="setReviewTab('errors')">Только ошибки</div>
+      <div class="tab" id="tabAll" onclick="setReviewTab('all')">Все подряд</div>
+    </div>
+    <div id="reviewList"></div>
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="backToSetup()">К настройкам</button>
+      <a class="btn btn-primary" href="index.html" style="text-decoration:none;">Выбрать предмет</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [{"id": 1, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Что представляет собой Java?", "options": ["Язык разметки", "Объектно-ориентированный язык программирования", "Графический редактор", "Операционная система"], "correct": [1]}, {"id": 2, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Какая виртуальная машина выполняет байт-код Java?", "options": ["HTML", "SQL", "JVM", "CSS"], "correct": [2]}, {"id": 3, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Какой командой обычно компилируют Java-файл?", "options": ["run", "javac", "start", "execute"], "correct": [1]}, {"id": 4, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Как правильно записывается главный метод Java-программы?", "options": ["static void main()", "public void main(String args)", "main public static()", "public static void main(String[] args)"], "correct": [3]}, {"id": 5, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Какой символ используется в конце большинства инструкций Java?", "options": ["Двоеточие :", "Запятая ,", "Точка с запятой ;", "Точка ."], "correct": [2]}, {"id": 6, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Какой тип данных используется для хранения целых чисел?", "options": ["String", "double", "int", "boolean"], "correct": [2]}, {"id": 7, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Какой тип данных используется для хранения логических значений?", "options": ["char", "int", "String", "boolean"], "correct": [3]}, {"id": 8, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Какое значение может хранить переменная типа boolean?", "options": ["Любое целое число", "true или false", "Только текст", "Только десятичные числа"], "correct": [1]}, {"id": 9, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Как правильно объявить строковую переменную?", "options": ["int name = \"Иван\";", "String name = \"Иван\";", "char name = \"Иван\";", "boolean name = \"Иван\";"], "correct": [1]}, {"id": 10, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Какое ключевое слово используется для объявления константы?", "options": ["static", "final", "const", "private"], "correct": [1]}, {"id": 11, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Что такое массив в Java?", "options": ["Команда для вывода текста", "Структура для хранения нескольких значений одного типа", "Отдельный метод", "Тип комментария"], "correct": [1]}, {"id": 12, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "С какого индекса начинается нумерация элементов массива?", "options": ["С 1", "С 0", "С -1", "С 2"], "correct": [1]}, {"id": 13, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Как правильно объявить массив целых чисел?", "options": ["int numbers;", "array int numbers;", "int[] numbers;", "numbers int[];"], "correct": [2]}, {"id": 14, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Как создать массив из пяти целых чисел?", "options": ["int numbers = new int(5);", "int[] numbers = new int[5];", "int[5] numbers;", "new numbers int[5];"], "correct": [1]}, {"id": 15, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Как получить количество элементов массива numbers?", "options": ["numbers.size()", "numbers.length", "numbers.count()", "numbers.getLength()"], "correct": [1]}, {"id": 16, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Как получить первый элемент массива numbers?", "options": ["numbers[0]", "numbers[1]", "numbers.first()", "numbers.get(0)"], "correct": [0]}, {"id": 17, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Какое значение по умолчанию получают элементы массива типа int?", "options": ["null", "1", "0", "-1"], "correct": [2]}, {"id": 18, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Что такое двумерный массив?", "options": ["Массив, который хранит только два числа", "Массив из двух переменных", "Массив, состоящий из других массивов", "Массив, который нельзя изменять"], "correct": [2]}, {"id": 19, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Какой тип данных используется для хранения строк в Java?", "options": ["char", "String", "int", "text"], "correct": [1]}, {"id": 20, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Как узнать длину строки text?", "options": ["text.size()", "text.count()", "text.length()", "text.getSize()"], "correct": [2]}, {"id": 21, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Как получить символ строки по индексу?", "options": ["text.get(index)", "text.charAt(index)", "text.index(index)", "text.symbol(index)"], "correct": [1]}, {"id": 22, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Как правильно сравнить содержимое двух строк?", "options": ["str1 == str2", "str1.equals(str2)", "str1 = str2", "str1.compare(str2)"], "correct": [1]}, {"id": 23, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Как сравнить две строки без учёта регистра?", "options": ["equals()", "compareTo()", "equalsIgnoreCase()", "toLower()"], "correct": [2]}, {"id": 24, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Какой класс позволяет изменять содержимое строки без создания нового объекта при каждом изменении?", "options": ["String", "Integer", "StringBuilder", "Scanner"], "correct": [2]}, {"id": 25, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Какой метод StringBuilder добавляет текст в конец строки?", "options": ["insertFirst()", "append()", "addEnd()", "push()"], "correct": [1]}, {"id": 26, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Какой метод возвращает часть строки?", "options": ["charAt()", "substring()", "length()", "equals()"], "correct": [1]}, {"id": 27, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Что возвращает метод indexOf()?", "options": ["Длину строки", "Индекс первого найденного вхождения символа или подстроки", "Последний символ строки", "Новую строку в верхнем регистре", "Раздел 4. Методы"], "correct": [1]}, {"id": 28, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Что такое метод в Java?", "options": ["Переменная для хранения числа", "Блок кода, выполняющий определённую задачу", "Тип массива", "Название класса"], "correct": [1]}, {"id": 29, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Какое ключевое слово указывает, что метод не возвращает значение?", "options": ["int", "return", "void", "static"], "correct": [2]}, {"id": 30, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Для чего используется оператор return?", "options": ["Для создания класса", "Для возврата результата из метода", "Для объявления массива", "Для завершения программы в любом месте"], "correct": [1]}, {"id": 31, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Что такое параметры метода?", "options": ["Название класса", "Переменные, указанные в объявлении метода для получения данных", "Результат работы программы", "Комментарии к методу"], "correct": [1]}, {"id": 32, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Что называется перегрузкой методов (overloading)?", "options": ["Удаление метода", "Создание нескольких методов с одинаковым именем, но разными параметрами", "Создание метода внутри другого класса", "Запрет вызова метода"], "correct": [1]}, {"id": 33, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Что такое рекурсия?", "options": ["Повторение программы только через цикл for", "Создание нескольких массивов", "Вызов методом самого себя", "Передача данных в конструктор"], "correct": [2]}, {"id": 34, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Где действует локальная переменная?", "options": ["Во всей программе", "Во всех классах", "Внутри блока, в котором она объявлена", "Только в главном методе"], "correct": [2]}, {"id": 35, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Что такое класс в Java?", "options": ["Готовая программа", "Шаблон для создания объектов", "Тип комментария", "Переменная"], "correct": [1]}, {"id": 36, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Что такое объект?", "options": ["Команда компилятора", "Название метода", "Экземпляр класса", "Тип данных для чисел"], "correct": [2]}, {"id": 37, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Что такое конструктор?", "options": ["Метод для удаления объекта", "Специальный элемент класса для инициализации объекта", "Команда для запуска программы", "Обычная переменная класса"], "correct": [1]}, {"id": 38, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Как называется конструктор класса?", "options": ["Любым именем", "main", "Тем же именем, что и класс", "constructor"], "correct": [2]}, {"id": 39, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Для чего используется ключевое слово this?", "options": ["Для создания нового класса", "Для обращения к текущему объекту", "Для завершения метода", "Для подключения библиотеки"], "correct": [1]}, {"id": 40, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Какой модификатор доступа ограничивает доступ к полю только пределами своего класса?", "options": ["public", "protected", "private", "static"], "correct": [2]}, {"id": 41, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Что такое инкапсуляция?", "options": ["Создание нескольких классов", "Удаление ненужных методов", "Объединение данных и методов с ограничением прямого доступа к внутреннему состоянию объекта", "Копирование одного объекта в другой"], "correct": [2]}, {"id": 42, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Для чего используются getter и setter?", "options": ["Для запуска программы", "Для создания массивов", "Для получения и изменения значений закрытых полей", "Для обработки исключений"], "correct": [2]}, {"id": 43, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Что означает ключевое слово static?", "options": ["Поле доступно только внутри метода", "Элемент принадлежит классу, а не отдельному объекту", "Объект нельзя изменять", "Класс нельзя наследовать"], "correct": [1]}, {"id": 44, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Что означает ключевое слово final при объявлении переменной?", "options": ["Переменная становится строкой", "Переменной нельзя присвоить новое значение после инициализации", "Переменная удаляется", "Переменная становится общедоступной"], "correct": [1]}, {"id": 45, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Какое ключевое слово используется для наследования класса?", "options": ["implements", "extends", "inherits", "super"], "correct": [1]}, {"id": 46, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Что такое наследование?", "options": ["Удаление родительского класса", "Возможность создания класса на основе другого класса", "Копирование файла программы", "Создание переменной"], "correct": [1]}, {"id": 47, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Что такое полиморфизм?", "options": ["Возможность хранить только один тип данных", "Возможность использовать объекты разных классов через общий тип и получать разное поведение", "Запрет переопределения методов", "Способ создания массивов"], "correct": [1]}, {"id": 48, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Как называется переопределение метода родительского класса в дочернем классе?", "options": ["Overloading", "Overriding", "Encapsulation", "Recursion"], "correct": [1]}, {"id": 49, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Какая аннотация обычно указывается перед переопределённым методом?", "options": ["@Static", "@OverrideMethod", "@Override", "@Inherited"], "correct": [2]}, {"id": 50, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Для чего используется ключевое слово super?", "options": ["Для создания нового массива", "Для обращения к членам родительского класса", "Для завершения программы", "Для объявления константы"], "correct": [1]}, {"id": 51, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Можно ли создать объект абстрактного класса напрямую?", "options": ["Да, всегда", "Да, только через static", "Нет", "Да, только через private"], "correct": [2]}, {"id": 52, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Какое ключевое слово используется для объявления абстрактного класса?", "options": ["interface", "abstract", "extends", "virtual"], "correct": [1]}, {"id": 53, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Какой ключевой оператор используется классом для реализации интерфейса?", "options": ["extends", "implements", "interface", "import"], "correct": [1]}, {"id": 54, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Что такое исключение (Exception) в Java?", "options": ["Обычная переменная", "Команда для создания класса", "Событие, которое нарушает обычный ход выполнения программы", "Тип комментария"], "correct": [2]}, {"id": 55, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Для чего используется блок try?", "options": ["Для объявления переменных", "Для размещения кода, при выполнении которого может возникнуть исключение", "Для создания нового объекта", "Для завершения программы"], "correct": [1]}, {"id": 56, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Для чего используется блок catch?", "options": ["Для создания цикла", "Для обработки возникшего исключения", "Для объявления класса", "Для компиляции программы"], "correct": [1]}, {"id": 57, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Для чего используется блок finally?", "options": ["Для создания нового исключения", "Для объявления метода", "Для размещения кода, который обычно выполняется независимо от того, возникло исключение или нет", "Для завершения компиляции"], "correct": [2]}, {"id": 58, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Для чего используется оператор throw?", "options": ["Для объявления массива", "Для явного выбрасывания исключения", "Для создания конструктора", "Для подключения библиотеки"], "correct": [1]}, {"id": 59, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Что означает ключевое слово throws в объявлении метода?", "options": ["Метод обязательно возвращает число", "Метод может передать обработку указанных исключений вызывающему коду", "Метод создаёт новый класс", "Метод не может содержать ошибки"], "correct": [1]}, {"id": 60, "level": "Раздел 1. Выбор ответа (№1–60)", "type": "single", "q": "Какое исключение может возникнуть при попытке преобразовать строку «Привет» в целое число с помощью Integer.parseInt()?", "options": ["NullPointerException", "ArrayIndexOutOfBoundsException", "NumberFormatException", "IOException"], "correct": [2]}, {"id": 61, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "В какой строке правильно записан ввод числа с клавиатуры?\n\n1. int a = Convert.ToInt32(Console.ReadLine);\n2. int b = Console.ReadLine(Convert.ToInt32);\n3. int c = Convert.ToInt32(Console.ReadLine());\n4. int s = a + b + c;\n5  Console.WriteLine(s);", "answer": "3"}, {"id": 62, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "В какой строке правильно записан вывод?\n1. int a = Convert.ToInt32(Console.ReadLine);\n2. int b = Console.ReadLine(Convert.ToInt32);\n3. int c = Convert.ToInt32(Console.ReadLine());\n4. int s = a + b + c;\n5  Console.WriteLine(s);", "answer": "5"}, {"id": 63, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет этот код? (в ответ ввести true или false)\n\n>>> Console.WriteLine(8.7 <= 8.70);", "answer": "true"}, {"id": 64, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет этот код? (в ответ ввести true или false)\n\n>>> Console.WriteLine(78 > 8.0);", "answer": "true"}, {"id": 65, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет этот код? (в ответ ввести true или false)\n\n>>> Console.WriteLine(19 == 7 | 67 < 21);", "answer": "false"}, {"id": 66, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет этот код? (в ответ ввести true или false)\n\n>>> Console.WriteLine(10 != 10);", "answer": "false"}, {"id": 67, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет этот код? (в ответ ввести true или false)\n\n>>> Console.WriteLine(7 != 16);", "answer": "true"}, {"id": 68, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет этот код?\n\nvar x = -6;\nx = x - 3;\nConsole.WriteLine(x);", "answer": "-9"}, {"id": 69, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет этот код?\n\nvar x = 6;\nx = x * 3;\nx = x * 2;\nConsole.Write(x);", "answer": "36"}, {"id": 70, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет этот код?\n\nvar x = -4;\nx = x + 3;\nConsole.Write(x);", "answer": "-1"}, {"id": 71, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет этот код?\n\nvar x = -4;\nx = x * 3;\nConsole.Write(x);", "answer": "-12"}, {"id": 72, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выдаст компьютер если ввести данный код?\n\ndouble a = 4;\nConsole.Write(10 + 2 + 3 + (a * 6));", "answer": "39"}, {"id": 73, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выдаст компьютер если ввести данный код?\n\ndouble a = 4;\nConsole.Write((1 + 2 + 3 + a + 5) * 2);", "answer": "30"}, {"id": 74, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Делить на ноль нельзя. Заполните пустое пространство таким образом, чтобы вышла ошибка ZeroDivisionError.\n\n>>> Console.Write((17 + 94) / (-50 * ___ ));", "answer": "0"}, {"id": 75, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Делить на ноль нельзя. Заполните пустое пространство таким образом, чтобы вышла ошибка ZeroDivisionError.\n\n>>> Console.Write((17 + 94) / (7 + ___ ));", "answer": "-7"}, {"id": 76, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Заполните пробел, чтобы сделать этот код правильным.\n\n>>> (__ - 1) * 3\n-18", "answer": "-5"}, {"id": 77, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Будет ли данный цикл бесконечным? (ввести Да или Нет)\n\nwhile (1 == 1)\n{\n    Console.Write(\"In the loop\");\n}", "answer": "да"}, {"id": 78, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Будет ли данный цикл бесконечным? (ввести Да или Нет)\n\nint i = 0;\nwhile (i < 10)\n{\n    Console.WriteLine(\"In the loop\");\n    i = i + 1;\n}", "answer": "нет"}, {"id": 79, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет этот код?\n\ndouble sp = 35.5;\nif (sp < 40)\n{Console.WriteLine(\"1\");}\nelse if (sp > 60)\n{Console.WriteLine(\"2\");}", "answer": "1"}, {"id": 80, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет этот код?\n\ndouble sp = 65.5;\nif (sp > 50)\n{Console.WriteLine(\"1\");}\nelse if (sp > 70)\n{Console.WriteLine(\"2\");}", "answer": "1"}, {"id": 81, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет этот код?\n\ndouble sp = 70;\nif (sp > 50)\n{Console.WriteLine(\"кит\");}\nelse if (sp > 80)\n{Console.WriteLine(\"аэк\");}", "answer": "аэк"}, {"id": 82, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет этот код?\n\ndouble sp = 7;\nif (sp > 5)\n{Console.WriteLine(\"50\");}\nelse if (sp > 8)\n{Console.WriteLine(\"80\");}", "answer": "50"}, {"id": 83, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет этот код?\n\nvar x = 90;\nx = x * 2;\nConsole.WriteLine(x);", "answer": "180"}, {"id": 84, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Вставьте правильный ответ, чтобы код работал правильно.\n\nint x = 5;\nint y = ___;\nConsole.WriteLine((x + y) * 2);\n200", "answer": "95"}, {"id": 85, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Вставьте правильный ответ, чтобы код работал правильно.\n\nint x = 3;\nint y = ___;\nConsole.WriteLine(x + y);\n24", "answer": "21"}, {"id": 86, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Вставьте правильный ответ, чтобы код работал правильно.\n\nint x = 5;\nint y = ___;\nConsole.WriteLine(x + y);\n12", "answer": "7"}, {"id": 87, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Условный оператор состоит из трёх орпераций ветвления,\nif - else if - ....\nДопишите то, что должно быть вместо \"...\", чтобы закончить определение.", "answer": "else"}, {"id": 88, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Какое значение, должна иметь переменная s, чтобы в ветвлении с условием: s != 0 выполнился блок else? Запишите число:\n\nvar s = ?;\nif (s != 0)\n{Console.WriteLine(true);}\nelse\n{Console.WriteLine(false);}", "answer": "0"}, {"id": 89, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Какое значение у данного оператора «==».", "answer": "равно"}, {"id": 90, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Какое значение у данного оператора «!=».", "answer": "Не равно"}, {"id": 91, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Какое значение у данного оператора «>».", "answer": "больше"}, {"id": 92, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Какое значение у данного оператора «<».", "answer": "меньше"}, {"id": 93, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Какое значение у данного оператора «&». (ответ вводить на английском)", "answer": "and"}, {"id": 94, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет программа?\n\nint a = 10;\nint b = 4;\nConsole.WriteLine(a % b);", "answer": "2"}, {"id": 95, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет программа?\n\nint a = -10;\nint b = -10;\nint c = 14;\nConsole.WriteLine(a / b + c);", "answer": "15"}, {"id": 96, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет программа после завершения цикла с параметром?\n\nint a = 0;\nfor (int i = 1; i < 15; i+=5)\n{ a = a + i; }\nConsole.WriteLine(a);", "answer": "18"}, {"id": 97, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет программа?\n\nint a = 17;\nint b = -11;\nint c = -3;\nConsole.WriteLine(a - b + c);", "answer": "25"}, {"id": 98, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет программа?\n\nbool a = false;\nif (!a)\n{Console.WriteLine(1);}\nelse\n{Console.WriteLine(2);}", "answer": "1"}, {"id": 99, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Имеют ли данная операции «a = a+3», отличие с «a +=3»\n(ответ писать в виде: да или нет)", "answer": "нет"}, {"id": 100, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Имеют ли данная операции «a = 3» отличие с «a == 3»\n(ответ писать в виде: да или нет)", "answer": "да"}, {"id": 101, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет программа?\n\nfor (int i = 2; i < 7; i+=2)\n{\n    Console.Write(i);\n}", "answer": "246"}, {"id": 102, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет программа?\n\nfor (int i = -1; i < 4; i+=2)\n{\n    Console.Write(i);\n}", "answer": "-113"}, {"id": 103, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Какое число нужно написать вместо знака вопроса в такой программе, чтобы строка «Hello!» была напечатана 19 раз?\n\nfor (int i = 1; i < ?; i++)\n{\n    Console.WriteLine($\"{i}\");\n}", "answer": "20"}, {"id": 104, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Какое число нужно написать вместо знака вопроса в такой программе, чтобы строка «Hello!» была напечатана 17 раз?\n\nfor (int i = 1; i < ?; i++)\n{\n    Console.WriteLine($\"{i}\");\n}", "answer": "18"}, {"id": 105, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет программа?\n\nint a = 0;\nint b = 0;\nwhile (a < 3)\n{ a += 1;\n  b += a;\n}\nConsole.WriteLine(b);", "answer": "6"}, {"id": 106, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет программа?\nint a = 7;\nint b = 3;\nwhile (a > 4)\n{ a -= 3;\n  b += a;\n}\nConsole.WriteLine(b);", "answer": "7"}, {"id": 107, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет программа?\n\nint a = 7;\nint b = 2;\nwhile (a != 5)\n{ a -= 1;\n  b += a;\n}\nConsole.WriteLine(b);", "answer": "13"}, {"id": 108, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Конъю́нкция — логическая операция, по смыслу максимально приближенная к союзу «и». Как ее записать в языке программирования C#?", "answer": "&"}, {"id": 109, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Дизъю́нкция — логическая операция, по своему применению максимально приближённая к союзу «или». Как ее записать в языке программирования Java?", "answer": "||"}, {"id": 110, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Какого блока не хватает в синей области, для того чтобы записать условный оператор?\n\nint x = 20;\nint y = 10;\n____ (x > y)\n    Console.WriteLine(\"if statement\");", "answer": "if"}, {"id": 111, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет этот код? (true или false)\n\n>>>Console.WriteLine(1 == 1 | 2 == 2);", "answer": "true"}, {"id": 112, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет этот код? (true или false)\n\n>>>Console.WriteLine(2 == 1 | 2 == 2);", "answer": "true"}, {"id": 113, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет этот код? (true или false)\n\n>>>Console.WriteLine(2 < 1 | 3 > 6);", "answer": "false"}, {"id": 114, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет этот код? (true или false)\n\n>>>Console.WriteLine(false == false | true);", "answer": "true"}, {"id": 115, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет этот код?\n\nstring words = \"Hello\";\nConsole.WriteLine(words[1]);", "answer": "e"}, {"id": 116, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет этот код?\n\nstring s = \"Hello world!\";\nConsole.WriteLine(s[6]);", "answer": "w"}, {"id": 117, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет этот код?\n\nstring s = \"Hello world!\";\nConsole.WriteLine(s[10]);", "answer": "d"}, {"id": 118, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет данный код?\n\nint x = 3;\nint num = 17;\nConsole.WriteLine(num % x);", "answer": "2"}, {"id": 119, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет данный код?\n\nint x = 3;\nint num = 19;\nConsole.WriteLine(num % x);", "answer": "1"}, {"id": 120, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет данный код?\n\nint x = 5;\nint num = 20;\nConsole.WriteLine(num % x);", "answer": "0"}, {"id": 121, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет данный код?\n\nint x = 6;\nint num = 21;\nConsole.WriteLine(num % x);", "answer": "3"}, {"id": 122, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Что выведет данный код?\n\nint num = 7;\nif (num > 3)\n{Console.WriteLine(\"3\");}\nelse if (num< 5)\n{Console.WriteLine(\"5\");}\nelse if (num != 7)\n{Console.WriteLine(\"7\");}", "answer": "3"}, {"id": 123, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Cколько раз выполнится данный цикл?\n\nint i = -10;\nwhile (i < 0)\n{ Console.WriteLine(i);\n  i = i + 1;\n}", "answer": "10"}, {"id": 124, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Cколько раз выполнится данный цикл?\n\nint i = -10;\nwhile (i < 0)\n{ Console.WriteLine(i);\n  i = i + 2;\n}", "answer": "5"}, {"id": 125, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Cколько раз выполнится данный цикл?\n\nint i = 5;\nwhile (i >= 0)\n{ Console.WriteLine(i);\n  i = i - 1;\n}", "answer": "6"}, {"id": 126, "level": "Раздел 2. Ввод ответа (№61–126)", "type": "input", "q": "Cколько раз выполнится данный цикл?\n\nint i = 10;\nwhile (i >= 0)\n{ Console.WriteLine(i);\n  i = i - 2;\n}", "answer": "6"}, {"id": 127, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "multi", "q": "Какие значения могут принимать переменные логического типа в языке C#?", "options": ["False", "If", "Or", "True"], "correct": [0, 3]}, {"id": 128, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Есть ли разница между одинарными и двойными кавычками в С#? (Вводить да или нет)", "answer": "да"}, {"id": 129, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Символ новой строки в Java — это?", "answer": "\\n"}, {"id": 130, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "matching", "q": "Установите соответствие между общими понятиями и конкретными примерами.", "pairs": [["Целочисленный", "int"], ["Вещественный", "double"], ["Строковый", "string"], ["Логический", "bool"]]}, {"id": 131, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "matching", "q": "Установите соответствие между общими понятиями и конкретными примерами.", "pairs": [["int", "-47"], ["double", "45.6"], ["string", "\"67\""]]}, {"id": 132, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "matching", "q": "Установите соответствие между операциями сравнения в матиматике и их обозначениями в языке Java:\nУкажите соответствие для всех 4 вариантов ответа:", "pairs": [["==", "="], ["!=", "≠"], ["<=", "≤"], [">=", "≥"]]}, {"id": 133, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "matching", "q": "Установите соответствие между операциями:", "pairs": [["Console.WriteLine()", "Выводит что-то на экран"], ["Console.ReadLine()", "Считывает данные с клавиатуры"], ["Convert.ToInt32()", "превращает в число, то что внутри скобок"], ["Convert.ToString()", "превращает в строку, то что внутри скобок"], ["Convert.ToDouble()", "превращает в число с плавающей точкой, то что внутри скобок"]]}, {"id": 134, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Переменной «a» присваивается символьный тип данных 'fox', а переменной «b» символьный тип данных 'ford', нужно узнать, что выведет программа при суммировании множителя, «b» с множителем «a»", "answer": "fordfox"}, {"id": 135, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Цикл, который выполняется, пока истинно некоторое условие, называется циклом с?", "answer": "предусловием"}, {"id": 136, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Цикл, в котором условие проверяется после выполнения тела цикла, называется циклом с?", "answer": "постусловием"}, {"id": 137, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Данные, находящиеся в переменной (то есть по данному адресу памяти), называются _____ этой переменной.", "answer": "значением"}, {"id": 138, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "С помощью какой операции в данной строке, текст переводится на новую строку?\n\n>>> Console.WriteLine(\"Hello\\nWorld!\");\nHello\nWorld!", "answer": "\\n"}, {"id": 139, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведется на экран в результате выполнения этой строки?\n\n>>>Console.WriteLine(\"3\" + \"4\");", "answer": "34"}, {"id": 140, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведется на экран в результате выполнения этой строки?\n\n>>> Console.WriteLine(3 + 5 / 2);", "answer": "5"}, {"id": 141, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведется на экран в результате выполнения этой строки?\n\nint a = Convert.ToInt32(\"30\" + \"5\");\nConsole.WriteLine(a);", "answer": "305"}, {"id": 142, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведет этот код?\n\nstring spam = \"7\";\nspam = spam + \"0\";\nint eggs = Convert.ToInt32(spam) + 3;\nConsole.WriteLine(eggs);", "answer": "73"}, {"id": 143, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведет этот код?\n\nint x = 5;\nint y = x + 3;\nstring c = Convert.ToString(y) + \"2\";\nConsole.WriteLine(c);", "answer": "82"}, {"id": 144, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведет этот код?\n\nstring spam = \"4\";\nspam = spam + \"0,6\";\nvar eggs = Convert.ToDouble(spam);\nConsole.WriteLine(eggs);", "answer": "40.6"}, {"id": 145, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведет этот код?\n\nint x = 6;\nstring y = Convert.ToString(x - 3);\ny = y + \"2\";\nConsole.WriteLine(y);", "answer": "32"}, {"id": 146, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведет этот код?\n\nint x = 3;\nstring y = Convert.ToString(x * 3);\ny = y + \"2\";\nConsole.WriteLine(y);", "answer": "92"}, {"id": 147, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведет этот код?\n\nstring spam = \"4\";\nspam = spam + \"0,9\";\nvar eggs = Convert.ToDouble(spam);\neggs = eggs + 3;\nConsole.WriteLine(eggs);", "answer": "43.9"}, {"id": 148, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Конъюнкция — это логическое «или»?", "answer": "нет"}, {"id": 149, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Конъюнкция — это логическое «и»?", "answer": "да"}, {"id": 150, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "С какой команды начинается запись оператора цикла?", "answer": "while"}, {"id": 151, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведет данный код?\n\nint x = 4;\nint y = 2;\nif (!(1 + 1 == y) | x == 4 & 7 == 8)\n    {Console.WriteLine(\"yes\");}\nelse if (x > y)\n    {Console.WriteLine(\"no\");}", "answer": "no"}, {"id": 152, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведет данный код?\n\nint num = 7;\nif (num != 3)\n{ Console.WriteLine((3 + 1) * 2); }\nelse if (num < 5)\n{ Console.WriteLine((5 + 5) - 2); }\nelse if (num == 70)\n{ Console.WriteLine(\"7\" + \"7\"); }", "answer": "8"}, {"id": 153, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведет данный код?\n\nint num = 7;\nif (num > 3)\n{ Console.WriteLine((3 + 3) * 2); }\nelse if (num < 5)\n{ Console.WriteLine((5 + 5) - 2); }\nelse if (num == 70)\n{ Console.WriteLine(\"7\"); }", "answer": "12"}, {"id": 154, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведет этот код?\n\nif (6 == 8 | 2 + 2 > 3)\n{ Console.WriteLine(true); }\nelse\n{ Console.WriteLine(false); }", "answer": "true"}, {"id": 155, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведет данный код?\n\nint num = 7;\nif (num < 3)\n{ Console.WriteLine((3 + 15) * 2); }\nelse if (num < 5)\n{ Console.WriteLine((5 + 5) - 2); }\nelse if (num == 7)\n{ Console.WriteLine(\"7\" + \"7\"); }", "answer": "77"}, {"id": 156, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведет этот код?\n\nif (1 + 1 * 3 == 6)\n{ Console.WriteLine(\"yes\"); }\nelse\n{ Console.WriteLine(\"no\"); }", "answer": "no"}, {"id": 157, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведет этот код?\n\nif (1 == 1 & 2 + 2 > 3)\n{ Console.WriteLine(true); }\nelse\n{ Console.WriteLine(false); }", "answer": "true"}, {"id": 158, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведет этот код?\n\nif (1 == 2 & 2 + 2 > 3)\n{ Console.WriteLine(true); }\nelse\n{ Console.WriteLine(false); }", "answer": "false"}, {"id": 159, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведет данный код?\n\nint x = 4;\nint y = 2;\nif ((1 + 1 == y) | x == 4 & 8 == 8)\n{ Console.WriteLine(\"yes\"); }\nelse if (x > y)\n{ Console.WriteLine(\"no\"); }", "answer": "yes"}, {"id": 160, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведет данный код?\n\ndouble num = 3.4;\nif (num != 3.4)\n{ Console.WriteLine((3 + 1) * 2); }\nelse if (num >= 3.3)\n{ Console.WriteLine(5 + 7 - 2); }\nelse if (num == 70)\n{ Console.WriteLine(\"7 + 7\"); }", "answer": "10"}, {"id": 161, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведет данный код?\n\nint x = 4;\nint y = 2;\nif (!(2 + 1 == y) | x == 4 & 4 == 8)\n{ Console.WriteLine(\"yes\"); }\nelse if (x > y)\n{ Console.WriteLine(\"no\"); }", "answer": "yes"}, {"id": 162, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведет этот код?\n\nstring spam = \"10\";\nspam = spam + \"0\";\nint eggs = Convert.ToInt32(spam) + 3;\nConsole.WriteLine(eggs);", "answer": "103"}, {"id": 163, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Что выведет этот код?\n\nstring spam = \"4\";\nspam = spam + \"0\";\nint eggs = Convert.ToInt32(spam) + 3;\nConsole.WriteLine(eggs);", "answer": "43"}, {"id": 164, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Оператор «присваивания» в Java записываются как?", "answer": "="}, {"id": 165, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Оператор «равно» в Java записываются как?", "answer": "=="}, {"id": 166, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Оператор «не равно» в Java записываются как?", "answer": "!="}, {"id": 167, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Оператор логического «и» записываются как?", "answer": "&&"}, {"id": 168, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Оператор логического «или» записываются как?", "answer": "||"}, {"id": 169, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Оператор логического «не/нет» записываются как?", "answer": "!"}, {"id": 170, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Данный операторы «==, !=», называются операторами:", "answer": "равенства"}, {"id": 171, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Данный операторы «<=, <, >, >=», называются операторами:", "answer": "сравнения"}, {"id": 172, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Как вы переведёте слово «True»?", "answer": "истина"}, {"id": 173, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "Как вы переведёте слово «False»", "answer": "ложь"}, {"id": 174, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "0 означает – ложь, а 1 – означает?", "answer": "истина"}, {"id": 175, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "input", "q": "1 означает – истина, а 0 – означает?", "answer": "ложь"}, {"id": 176, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "matching", "q": "Установите соответсвие логическим операторам:", "pairs": [["and", "&"], ["or", "|"], ["not", "!"]]}, {"id": 177, "level": "Раздел 3. Смешанные и соответствие (№127–177)", "type": "matching", "q": "Установите соответсвие команд в C# с их переведёнными значениями", "pairs": [["if", "если"], ["else if", "иначе-если"], ["else", "иначе"], ["while", "пока"], ["true", "истина"], ["false", "ложь"]]}];
+
+const LEVELS = [
+  { name: "Раздел 1. Выбор ответа (№1–60)", defaultCount: 6 },
+  { name: "Раздел 2. Ввод ответа (№61–126)", defaultCount: 8 },
+  { name: "Раздел 3. Смешанные и соответствие (№127–177)", defaultCount: 6 }
+];
+
+let quizItems = [];
+let currentIdx = 0;
+let userAnswers = {};
+let checkedMap = {};
+let reviewMode = 'errors';
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renderSetup() {
+  const list = document.getElementById('levelsList');
+  list.innerHTML = '';
+  LEVELS.forEach((lvl, idx) => {
+    const total = QUESTIONS.filter(q => q.level === lvl.name).length;
+    const row = document.createElement('div');
+    row.className = 'level-row';
+    row.id = 'lvl-row-' + idx;
+    row.innerHTML = `
+      <label class="level-left">
+        <input type="checkbox" id="lvl-chk-${idx}" checked onchange="toggleLevel(${idx})">
+        <div>
+          <div class="level-title">${lvl.name}</div>
+          <div class="level-meta">доступно: ${total}</div>
+        </div>
+      </label>
+      <input type="number" class="level-count" id="lvl-cnt-${idx}" min="0" max="${total}" value="${Math.min(lvl.defaultCount, total)}">
+    `;
+    list.appendChild(row);
+  });
+}
+
+function toggleLevel(idx) {
+  const chk = document.getElementById('lvl-chk-' + idx).checked;
+  const row = document.getElementById('lvl-row-' + idx);
+  const cnt = document.getElementById('lvl-cnt-' + idx);
+  row.classList.toggle('disabled', !chk);
+  cnt.disabled = !chk;
+}
+
+function startQuiz() {
+  const allInOrder = document.getElementById('allInOrder').checked;
+  quizItems = [];
+  LEVELS.forEach((lvl, idx) => {
+    if (!document.getElementById('lvl-chk-' + idx).checked) return;
+    const pool = QUESTIONS.filter(q => q.level === lvl.name);
+    if (allInOrder) {
+      quizItems.push(...pool);
+    } else {
+      const n = Math.max(0, Math.min(pool.length, parseInt(document.getElementById('lvl-cnt-' + idx).value, 10) || 0));
+      if (n > 0) quizItems.push(...shuffle(pool).slice(0, n));
+    }
+  });
+  if (quizItems.length === 0) {
+    alert('Выберите хотя бы один раздел и укажите количество вопросов больше 0.');
+    return;
+  }
+  currentIdx = 0;
+  userAnswers = {};
+  checkedMap = {};
+  document.getElementById('setupScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.remove('hidden');
+  renderQuestion();
+}
+
+function normalize(s) {
+  return String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function evaluate(q, ans) {
+  if (q.type === 'single') {
+    const ok = ans !== undefined && ans !== null && Number(ans) === q.correct[0];
+    return { ok, rightText: q.options[q.correct[0]] };
+  }
+  if (q.type === 'multi') {
+    const a = Array.isArray(ans) ? ans.slice().sort((x,y)=>x-y) : [];
+    const c = q.correct.slice().sort((x,y)=>x-y);
+    const ok = a.length === c.length && a.every((v,i)=>v===c[i]);
+    return { ok, rightText: c.map(i => q.options[i]).join(', ') };
+  }
+  if (q.type === 'input') {
+    const ok = normalize(ans) !== '' && normalize(ans) === normalize(q.answer);
+    return { ok, rightText: q.answer };
+  }
+  if (q.type === 'matching') {
+    const a = ans || {};
+    let ok = true;
+    q.pairs.forEach((pair, i) => {
+      if (a[i] !== pair[1]) ok = false;
+    });
+    const rightText = q.pairs.map(p => `${p[0]} → ${p[1]}`).join('; ');
+    return { ok, rightText };
+  }
+  return { ok: false, rightText: '' };
+}
+
+function renderQuestion() {
+  const q = quizItems[currentIdx];
+  document.getElementById('qCounter').textContent = `Вопрос ${currentIdx + 1} из ${quizItems.length}`;
+  document.getElementById('qLevelLabel').textContent = `№${q.id}`;
+  const typeMap = {
+    single: 'Один ответ (*)',
+    multi: 'Несколько ответов (#)',
+    input: 'Ввод с клавиатуры []',
+    matching: 'Соответствие'
+  };
+  document.getElementById('qTypeBadge').textContent = typeMap[q.type] || '';
+  document.getElementById('qText').textContent = q.q;
+
+  const body = document.getElementById('qBody');
+  body.innerHTML = '';
+  const saved = userAnswers[q.id];
+  const isChecked = !!checkedMap[q.id];
+
+  if (q.type === 'single') {
+    q.options.forEach((opt, i) => {
+      const lbl = document.createElement('label');
+      lbl.className = 'option';
+      if (isChecked) {
+        if (i === q.correct[0]) lbl.classList.add('correct');
+        else if (saved === i) lbl.classList.add('wrong');
+      }
+      lbl.innerHTML = `<input type="radio" name="qopt" value="${i}" ${saved === i ? 'checked' : ''}><span>${escapeHtml(opt)}</span>`;
+      lbl.querySelector('input').addEventListener('change', () => { userAnswers[q.id] = i; });
+      body.appendChild(lbl);
+    });
+  } else if (q.type === 'multi') {
+    const arr = Array.isArray(saved) ? saved : [];
+    q.options.forEach((opt, i) => {
+      const lbl = document.createElement('label');
+      lbl.className = 'option';
+      if (isChecked) {
+        if (q.correct.includes(i)) lbl.classList.add('correct');
+        else if (arr.includes(i)) lbl.classList.add('wrong');
+      }
+      lbl.innerHTML = `<input type="checkbox" value="${i}" ${arr.includes(i) ? 'checked' : ''}><span>${escapeHtml(opt)}</span>`;
+      lbl.querySelector('input').addEventListener('change', (e) => {
+        const cur = Array.isArray(userAnswers[q.id]) ? userAnswers[q.id].slice() : [];
+        if (e.target.checked) { if (!cur.includes(i)) cur.push(i); }
+        else { const p = cur.indexOf(i); if (p !== -1) cur.splice(p, 1); }
+        userAnswers[q.id] = cur;
+      });
+      body.appendChild(lbl);
+    });
+  } else if (q.type === 'input') {
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'text-input';
+    inp.placeholder = 'Введите ответ...';
+    inp.value = saved ?? '';
+    if (isChecked) {
+      const res = evaluate(q, saved);
+      inp.classList.add(res.ok ? 'correct' : 'wrong');
+    }
+    inp.addEventListener('input', () => { userAnswers[q.id] = inp.value; });
+    body.appendChild(inp);
+  } else if (q.type === 'matching') {
+    const rights = q.pairs.map(p => p[1]);
+    const savedObj = saved || {};
+    q.pairs.forEach((pair, i) => {
+      const row = document.createElement('div');
+      row.className = 'match-row';
+      if (isChecked) {
+        row.classList.add(savedObj[i] === pair[1] ? 'correct' : 'wrong');
+      }
+      const title = document.createElement('div');
+      title.style.fontWeight = '600';
+      title.textContent = pair[0];
+      const sel = document.createElement('select');
+      sel.innerHTML = '<option value="">— выберите —</option>' +
+        rights.map(r => `<option value="${escapeHtml(r)}" ${savedObj[i] === r ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('');
+      sel.addEventListener('change', () => {
+        if (!userAnswers[q.id]) userAnswers[q.id] = {};
+        userAnswers[q.id][i] = sel.value;
+      });
+      row.appendChild(title);
+      row.appendChild(sel);
+      body.appendChild(row);
+    });
+  }
+
+  const fb = document.getElementById('qFeedback');
+  if (isChecked) {
+    const res = evaluate(q, saved);
+    fb.classList.remove('hidden', 'ok', 'err');
+    fb.classList.add(res.ok ? 'ok' : 'err');
+    fb.innerHTML = res.ok ? '✅ Верно!' : `❌ Неверно. Правильный ответ: <b>${escapeHtml(res.rightText)}</b>`;
+  } else {
+    fb.classList.add('hidden');
+  }
+}
+
+function checkCurrent() {
+  const q = quizItems[currentIdx];
+  checkedMap[q.id] = true;
+  renderQuestion();
+}
+
+function prevQ() {
+  if (currentIdx > 0) { currentIdx--; renderQuestion(); }
+}
+
+function nextQ() {
+  if (currentIdx < quizItems.length - 1) { currentIdx++; renderQuestion(); }
+}
+
+function finishQuiz() {
+  let correct = 0;
+  quizItems.forEach(q => {
+    if (evaluate(q, userAnswers[q.id]).ok) correct++;
+  });
+  const wrong = quizItems.length - correct;
+  const pct = Math.round((correct / quizItems.length) * 100);
+  document.getElementById('statCorrect').textContent = correct;
+  document.getElementById('statWrong').textContent = wrong;
+  document.getElementById('statPct').textContent = pct + '%';
+
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.remove('hidden');
+  setReviewTab('errors');
+}
+
+function formatUserAns(q, ans) {
+  if (ans === undefined || ans === null || ans === '') return 'нет ответа';
+  if (q.type === 'single') return q.options[ans] ?? 'нет ответа';
+  if (q.type === 'multi') return (Array.isArray(ans) && ans.length) ? ans.map(i => q.options[i]).join(', ') : 'нет ответа';
+  if (q.type === 'input') return String(ans);
+  if (q.type === 'matching') return q.pairs.map((p, i) => `${p[0]} → ${ans[i] || '—'}`).join('; ');
+  return '';
+}
+
+function setReviewTab(mode) {
+  reviewMode = mode;
+  document.getElementById('tabErrors').classList.toggle('active', mode === 'errors');
+  document.getElementById('tabAll').classList.toggle('active', mode === 'all');
+  const list = document.getElementById('reviewList');
+  list.innerHTML = '';
+  const items = quizItems.map((q, idx) => ({ q, idx, res: evaluate(q, userAnswers[q.id]) }))
+    .filter(x => mode === 'all' ? true : !x.res.ok);
+
+  if (items.length === 0) {
+    list.innerHTML = '<div style="text-align:center;color:var(--muted);padding:18px;">Ошибок нет — отличная работа!</div>';
+    return;
+  }
+  items.forEach(({ q, idx, res }) => {
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (res.ok ? 'ok' : 'err');
+    div.innerHTML = `
+      <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Вопрос ${idx + 1} (№${q.id})</div>
+      <div style="font-weight:600;white-space:pre-wrap;margin-bottom:8px;">${escapeHtml(q.q)}</div>
+      <div style="font-size:14px;">Ваш ответ: <b>${escapeHtml(formatUserAns(q, userAnswers[q.id]))}</b></div>
+      ${res.ok ? '' : `<div style="font-size:14px;color:var(--success);margin-top:4px;">Правильный ответ: <b>${escapeHtml(res.rightText)}</b></div>`}
+    `;
+    list.appendChild(div);
+  });
+}
+
+function backToSetup() {
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('setupScreen').classList.remove('hidden');
+}
+
+renderSetup();
+</script>
+</body>
+</html>
